@@ -1,0 +1,6 @@
+---
+# vars file for roles/pve-helper-script
+
+pve_helper_script__script_base_url:
+  prod: "https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct"
+  dev: "https://raw.githubusercontent.com/community-scripts/ProxmoxVED/main/ct"

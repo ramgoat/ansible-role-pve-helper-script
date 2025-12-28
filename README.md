@@ -1,93 +1,266 @@
-# ansible-role-pve-helper-script
+Ansible Role: PVE Helper Script
+=================
+
+Unattended deployment of [Proxmox Helper Scripts](https://community-scripts.github.io/ProxmoxVE/scripts) from the [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE) repository. 
+
+> [!IMPORTANT]
+> Disclaimer: AI was used in the creation of this role.  It's been tested across multiple scripts, but you should do so as well before using this in production. 
+
+Requirements
+------------
+
+None (tested with Ansible `2.17.12`, Python `3.10.12`, Jinja `3.0.3`)
 
 
+Templates
+---------
 
-## Getting started
+None
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Files
+-----
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+None
 
-## Add your files
+Role Variables
+--------------
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### Required Variables
 
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `pve_helper_script__app_name` | Yes | `""` | The name of the helper script to execute (e.g., `debian`, `ubuntu`, `alpine`). Must match a script name from the [Proxmox Helper Scripts repository](https://github.com/community-scripts/ProxmoxVE/tree/main/ct). |
+| `pve_helper_script__var_ctid` | Yes | `""` | The container ID (CTID) to assign to the new LXC container. Must be unique on the Proxmox VE host. |
+| `pve_helper_script__var_hostname` | Yes | `""` | The hostname to assign to the new LXC container. |
+
+### Core Resource Variables
+
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `pve_helper_script__var_cpu` | No | `2` | Number of CPU cores to allocate to the container. |
+| `pve_helper_script__var_ram` | No | `2048` | Amount of RAM (in MB) to allocate to the container. |
+| `pve_helper_script__var_disk` | No | `8` | Disk size (in GB) to allocate to the container. |
+
+### Deployment Configuration Variables
+
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `pve_helper_script__install_mode` | No | `"default"` | Installation mode for the helper script. Typically `default` or `advanced`. |
+| `pve_helper_script__shell_timeout` | No | `600` | Timeout (in seconds) for the shell command execution. |
+| `pve_helper_script__script_environment` | No | `"prod"` | Script repository environment. Options: `prod` (uses `community-scripts/ProxmoxVE`), `dev` (uses `community-scripts/ProxmoxVED`). |
+| `pve_helper_script__var_verbose` | No | `"no"` | Enable verbose output from the helper script. Set to `"yes"` for detailed logging. |
+| `pve_helper_script__var_ipv6_method` | No | `"none"` | IPv6 configuration method. Options: `none`, `static`, `slaac`, `dhcp`. |
+| `pve_helper_script__var_net` | No | `"dhcp"` | Network configuration method. Options: `dhcp`, `static`. |
+| `pve_helper_script__var_unprivileged` | No | `1` | Create an unprivileged container. Set to `0` for privileged container. |
+| `pve_helper_script__var_ssh` | No | `"yes"` | Enable SSH in the container. Set to `"no"` to disable. |
+| `pve_helper_script__var_ssh_authorized_key` | No | `null` | SSH public key to add to the container's authorized_keys file. |
+| `pve_helper_script__var_tags` | No | `""` | Comma-separated list of tags to assign to the container. The role automatically prepends `ansible_managed` and `ansible.pve-helper-script` tags to any tags you specify. |
+
+### Optional Helper Script Variables
+
+The following variables map directly to helper script parameters and are only included in the command if defined and non-empty:
+
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `pve_helper_script__var_template_storage` | No | See defaults | Storage location for container templates. |
+| `pve_helper_script__var_container_storage` | No | See defaults | Storage location for container volumes. |
+| `pve_helper_script__var_apt_cacher` | No | See defaults | APT cache proxy URL. |
+| `pve_helper_script__var_apt_cacher_ip` | No | See defaults | APT cache proxy IP address. |
+| `pve_helper_script__var_brg` | No | See defaults | Bridge interface name. |
+| `pve_helper_script__var_fuse` | No | See defaults | Enable FUSE support. |
+| `pve_helper_script__var_gpu` | No | See defaults | GPU passthrough configuration. |
+| `pve_helper_script__var_gateway` | No | See defaults | Network gateway IP address. |
+| `pve_helper_script__var_ipv6_static` | No | See defaults | Static IPv6 address. |
+| `pve_helper_script__var_keyctl` | No | See defaults | Enable keyctl support. |
+| `pve_helper_script__var_mac` | No | See defaults | MAC address for the container. |
+| `pve_helper_script__var_mknod` | No | See defaults | Enable mknod support. |
+| `pve_helper_script__var_mount_fs` | No | See defaults | Filesystem mount options. |
+| `pve_helper_script__var_mtu` | No | See defaults | Network MTU size. |
+| `pve_helper_script__var_nesting` | No | See defaults | Enable container nesting. |
+| `pve_helper_script__var_ns` | No | See defaults | Namespace configuration. |
+| `pve_helper_script__var_os` | No | See defaults | Operating system variant/version. |
+| `pve_helper_script__var_protection` | No | See defaults | Container protection settings. |
+| `pve_helper_script__var_pw` | No | See defaults | Root password for the container. |
+| `pve_helper_script__var_searchdomain` | No | See defaults | DNS search domain. |
+| `pve_helper_script__var_ssh_import_glob` | No | See defaults | SSH key import glob pattern. |
+| `pve_helper_script__var_storage` | No | See defaults | Storage pool name. |
+| `pve_helper_script__var_timezone` | No | See defaults | Timezone for the container. |
+| `pve_helper_script__var_tun` | No | See defaults | Enable TUN/TAP device. Must be `"yes"` or `"no"` when defined. |
+| `pve_helper_script__var_udhcpc_fix` | No | See defaults | Apply udhcpc fix. |
+| `pve_helper_script__var_full_verbose` | No | See defaults | Enable full verbose output. |
+| `pve_helper_script__var_version` | No | See defaults | OS version to install. |
+| `pve_helper_script__var_vlan` | No | See defaults | VLAN ID for network configuration. |
+
+### Logging and Debugging Variables
+
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `pve_helper_script__enable_script_logging` | No | `"false"` | Enable developer mode logging in the helper script. Set to `"true"` to enable. |
+| `pve_helper_script__env_var_ssh_keys_file` | No | `""` | Path to SSH keys file for the helper script environment. Required to avoid unbound variable errors in unattended mode. Can be set to empty string. |
+| `pve_helper_scripts_helper_script_output_log_filename` | No | `/tmp/ansible_role_pve-helper-script/ctid-{{ pve_helper_script__var_ctid }}_$(date +%Y-%m-%d_%H-%M-%S).log` | Path and filename pattern for the helper script output log file. Uses Jinja2 templating for CTID and shell command substitution for timestamp. |
+
+Dependencies
+------------
+
+None
+
+Example Playbook
+----------------
+
+### Basic Deployment
+
+```yaml
+- name: Deploy Debian LXC Container
+  hosts: pve_host
+  roles:
+    - pve-helper-script
+  vars:
+    pve_helper_script__app_name: "debian"
+    pve_helper_script__var_ctid: 100
+    pve_helper_script__var_hostname: "my-debian-container"
+    pve_helper_script__var_ssh_authorized_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI..."
+    pve_helper_script__var_template_storage: "local"
+    pve_helper_script__var_container_storage: "domains"
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/josh-ramdhan/ansible/ansible-role-pve-helper-script.git
-git branch -M main
-git push -uf origin main
+
+### Advanced Deployment with Custom Resources
+
+```yaml
+- name: Deploy Ubuntu LXC Container with Custom Resources
+  hosts: pve_host
+  roles:
+    - pve-helper-script
+  vars:
+    pve_helper_script__app_name: "ubuntu"
+    pve_helper_script__var_ctid: 101
+    pve_helper_script__var_hostname: "my-ubuntu-container"
+    pve_helper_script__var_cpu: 4
+    pve_helper_script__var_ram: 4096
+    pve_helper_script__var_disk: 20
+    pve_helper_script__var_ssh_authorized_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI..."
+    pve_helper_script__var_template_storage: "local"
+    pve_helper_script__var_container_storage: "domains"
+    pve_helper_script__var_tun: "yes"
+    pve_helper_script__var_nesting: "yes"
 ```
 
-## Integrate with your tools
+### Static IP Configuration
 
-* [Set up project integrations](https://gitlab.com/josh-ramdhan/ansible/ansible-role-pve-helper-script/-/settings/integrations)
+```yaml
+- name: Deploy Container with Static IP
+  hosts: pve_host
+  roles:
+    - pve-helper-script
+  vars:
+    pve_helper_script__app_name: "debian"
+    pve_helper_script__var_ctid: 102
+    pve_helper_script__var_hostname: "static-ip-container"
+    pve_helper_script__var_net: "static"
+    pve_helper_script__var_gateway: "192.168.1.1"
+    pve_helper_script__var_ssh_authorized_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI..."
+```
 
-## Collaborate with your team
+## For Developers and Maintainers
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Role Structure
 
-## Test and Deploy
+The role follows a modular task structure:
 
-Use the built-in continuous integration in GitLab.
+1. **Input Validation** (`tasks/main.yml` lines 10-59): Validates required variables (`pve_helper_script__app_name`, `pve_helper_script__var_ctid`, `pve_helper_script__var_hostname`), validates script URL accessibility (HTTP 200), and validates optional variable formats (e.g., `var_tun` must be `yes` or `no`)
+2. **Build Shell Command** (`tasks/main.yml` lines 69-180): Constructs the helper script command with all variables, including required parameters, optional parameters (only if defined and non-empty), and automatic tag management
+3. **Execute Helper Script** (`tasks/main.yml` lines 189-203): Executes the helper script with timeout and environment variables, captures output to log file, and handles error detection
+4. **Verify Creation & Build Deployment Summary** (`tasks/main.yml` lines 209-283): Extracts deployment information using regex patterns (with ANSI escape code stripping), displays summary, and handles specific error conditions (404 errors, ID already in use)
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### How It Works
 
-***
+1. The role validates that required variables (`pve_helper_script__app_name`, `pve_helper_script__var_ctid`, `pve_helper_script__var_hostname`) are defined and non-empty.
 
-# Editing this README
+2. The script URL is validated by checking that it returns HTTP 200 before execution. The URL is constructed from `pve_helper_script__script_environment` (prod/dev) and `pve_helper_script__app_name`.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+3. A shell command is constructed using Jinja2 templating that includes:
+   - All required helper script parameters
+   - Optional parameters (only if defined and non-empty)
+   - Automatic prepending of `ansible_managed` and `ansible.pve-helper-script` tags to any user-specified tags
+   - Suppression of package upgrade prompt via `echo "n"`
 
-## Suggestions for a good README
+4. The helper script is executed by downloading it from GitHub and piping the constructed variables:
+   ```bash
+   echo "n" | \
+   mode=default \
+   var_ctid=100 \
+   ... \
+   bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVED/main/ct/debian.sh)"
+   ```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+5. Output is captured to a log file (specified by `pve_helper_scripts_helper_script_output_log_filename`) and registered for processing.
 
-## Name
-Choose a self-explaining name for your project.
+6. The role extracts deployment summary information (CT ID, hostname, IP address, operating system, URL) using regex patterns and displays it. The URL field is extracted from helper script output when available (typically for services with web UIs) and defaults to "N/A" if not present.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### Error Handling
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- **ID Already in Use**: The role detects when a CTID is already in use and fails with a specific error message.
+- **Command Not Found**: The role fails if the helper script command is not found.
+- **Helper Script Not Found (HTTP 404)**: The role detects when the helper script URL returns a 404 error (either during validation or execution) and fails with a specific error message indicating the script name is invalid.
+- **Invalid Script URL**: The role validates the script URL before execution and fails if it doesn't return HTTP 200.
+- **Validation Errors**: Required variables are validated before execution, with clear error messages. The `var_tun` variable is validated to ensure it's either `"yes"` or `"no"` when defined.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Logging
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- Helper script output is logged to the file specified by `pve_helper_scripts_helper_script_output_log_filename` (default: `/tmp/ansible_role_pve-helper-script/ctid-{CTID}_{timestamp}.log`)
+- Log files are named with the pattern: `ctid-{CTID}_{timestamp}.log` where `{CTID}` is the container ID and `{timestamp}` is generated at execution time
+- Helper script logs are also available in `/var/log/community-scripts` on the PVE host
+- Verbose output can be enabled with `pve_helper_script__var_verbose: "yes"`
+- Developer mode logging can be enabled with `pve_helper_script__enable_script_logging: "true"` (sets `DEV_MODE_LOGS` and `dev_mode=logs` environment variables)
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### Extending the Role
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+To add support for additional helper script parameters:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+1. Add the variable to `defaults/main.yml` if it should have a default value
+2. Add conditional logic in the `pve_helper_script__vars` fact (around line 69-173 in `tasks/main.yml`) following the pattern:
+   ```yaml
+   {% if pve_helper_script__var_new_param is defined and pve_helper_script__var_new_param | string | length > 0 %}
+   var_new_param={{ pve_helper_script__var_new_param }} \
+   {% endif %}
+   ```
+   Note: Some parameters may require special handling (e.g., `var_ns` uses a different format: `-nameserver=value`)
+3. Document the variable in the README Role Variables section
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Known Limitations
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- The role requires network access to GitHub to download helper scripts
+- Container creation is not idempotent - running the role multiple times with the same CTID will fail if the container already exists
+- The role does not support updating existing containers
+- Some helper script parameters may not be supported - check the [Proxmox Helper Scripts documentation](https://community-scripts.github.io/ProxmoxVE/scripts) for available options
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Troubleshooting
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+**Container ID Already in Use**
+- Error: `ID 'XXX' is already in use.`
+- Solution: Use a different `pve_helper_script__var_ctid` value or delete the existing container
 
-## License
-For open source projects, say how it is licensed.
+**Helper Script Not Found (Command)**
+- Error: `command not found` in output
+- Solution: Verify the `pve_helper_script__app_name` matches a valid script name from the repository
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+**Helper Script Not Found (HTTP 404)**
+- Error: `curl: (22) The requested URL returned error: 404`
+- Solution: Verify the `pve_helper_script__app_name` matches a valid script name from the [Proxmox Helper Scripts repository](https://github.com/community-scripts/ProxmoxVE/tree/main/ct). The script may have been removed or renamed.
+
+**Timeout Errors**
+- Error: Task times out
+- Solution: Increase `pve_helper_script__shell_timeout` value, especially for larger containers or slower networks
+
+**Unbound Variable Errors**
+- Error: Unbound variable in helper script
+- Solution: Ensure `pve_helper_script__env_var_ssh_keys_file` is set (can be empty string)
+
+License
+-------
+
+MIT / BSD
+
+Author Information
+------------------
+
+ramgoat

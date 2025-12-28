@@ -1,0 +1,80 @@
+---
+globs: README.md
+alwaysApply: false
+---
+## README Documentation Requirements
+
+### Documentation Standards
+- **All role variables must be documented** in the Role Variables section.  This includes `defaults/main.yml`, `tasks/`, `vars/`, and `templates/`.
+- **Variable table format**: Use tabular format with Required/Default/Description columns
+- **Variable ordering**: Order variables from most to least critical, then by usage likelihood
+- **Documentation depth**: Use medium level (essential information only) unless specified otherwise
+- **1Password integration**: Omit 1Password integration examples unless specifically requested
+
+### README Structure
+```markdown
+Role Name
+==========
+
+Brief description of the role's purpose (1-2 sentences).
+
+Requirements
+------------
+
+- Debian/Ubuntu system with [service] installed
+- [Service] running as systemd service (if applicable)
+- Ansible 2.17.12
+- Python 3.10.12
+- [Additional collections if needed]
+
+Templates
+--------------
+Templates are located in the `templates/` directory.
+
+| Template | Filename | Destination | Description |
+| --- | --- | --- | --- |
+| My Template | `my_template.ext.j2` | `role_var_used_for_desination` | Description of template |
+| My Second Template | `subdir/my_second_template.ext.j2` | `role_var_used_for_desination` | Description of template |
+
+Files
+--------------
+Files are located in the `files/` directory.
+
+| Files | Filename | Destination | Description |
+| --- | --- | --- | --- |
+| My File | `my_file.ext` | `role_var_used_for_desination` | Description of file |
+| My Second File | `subdir/my_second_file.ext` | `role_var_used_for_desination` | Description of file |
+
+Role Variables
+--------------
+
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `variable_name` | Yes/No | `default_value` | Description of variable |
+
+Dependencies
+------------
+
+[List of dependencies or "None"]
+
+Example Playbook
+----------------
+
+```yaml
+- hosts: service_group
+  vars:
+    variable_name: "value"
+  roles:
+    - role-name
+```
+
+License
+-------
+
+GPL-2.0-or-later
+
+Author Information
+------------------
+
+homelab-ansible
+```

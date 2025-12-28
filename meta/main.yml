@@ -1,0 +1,24 @@
+---
+galaxy_info:
+  author: ramgoat
+  description: Deploys Proxmox VE LXC containers using Proxmox Helper Scripts from the community-scripts repository. Enables unattended deployment of LXC containers with comprehensive configuration options.
+  license: GPL-2.0-or-later
+  min_ansible_version: "2.17.12"
+  platforms:
+    - name: Debian
+      versions:
+        - all
+    - name: Ubuntu
+      versions:
+        - all
+  galaxy_tags:
+    - proxmox
+    - proxmoxve
+    - lxc
+    - container
+    - deployment
+    - automation
+    - infrastructure
+    - devops
+
+dependencies: []

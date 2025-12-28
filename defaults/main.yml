@@ -1,0 +1,23 @@
+---
+# defaults file for roles/pve-helper-script
+
+pve_helper_script__script_environment: "prod"
+
+pve_helper_script__env_var_ssh_keys_file: ""
+
+pve_helper_script__app_name: ""
+
+pve_helper_script__var_tags: ""
+
+pve_helper_script__install_mode: "default"
+
+# Vars required for unattended deployment
+pve_helper_script__var_cpu: 2
+pve_helper_script__var_ram: 2048
+pve_helper_script__var_disk: 8
+
+# Variables to prevent interactive prompts
+pve_helper_script__var_verbose: "no" # ! - May not be needed to suppress interactive prompts
+pve_helper_script__var_ipv6_method: "none"
+
+pve_helper_scripts_helper_script_output_log_filename: /tmp/ansible_role_pve-helper-script/ctid-{{ pve_helper_script__var_ctid }}_$(date +%Y-%m-%d_%H-%M-%S).log

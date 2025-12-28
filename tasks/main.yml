@@ -1,0 +1,283 @@
+---
+# tasks file for roles/pve-helper-script
+
+# ---------------------------------------------------------------------------------
+# Input Validation
+# ---------------------------------------------------------------------------------
+
+# App name must be provided & must match an existing helper script
+# ---------------------------------------------------------------------------------
+- name: Validate that 'pve_helper_script__app_name' is defined and not empty
+  assert:
+    that:
+      - pve_helper_script__app_name is defined
+      - pve_helper_script__app_name | string | length > 0
+    fail_msg: "'pve_helper_script__app_name' must be defined and not empty."
+
+- name: Build script URL from environment and app name
+  set_fact:
+    pve_helper_script__script_url: "{{ pve_helper_script__script_base_url[pve_helper_script__script_environment] }}/{{ pve_helper_script__app_name | lower}}.sh"
+
+- name: Ensure complete test URL is valid
+  uri:
+    url: "{{ pve_helper_script__script_url }}"
+    method: GET
+    return_content: yes
+    status_code: 200
+    timeout: 10
+  register: script_url_check
+  failed_when:
+    - script_url_check.status != 200
+    - (script_url_check.content | string | length == 0)
+  changed_when: false
+  ignore_errors: false
+
+# Container ID and hostname must be provided
+# ---------------------------------------------------------------------------------
+- name: Validate that 'pve_helper_script__var_ctid' is defined and not empty
+  assert:
+    that:
+      - pve_helper_script__var_ctid is defined
+      - pve_helper_script__var_ctid | string | length > 0
+    fail_msg: "'pve_helper_script__var_ctid' must be defined and not empty."
+
+- name: Validate that 'pve_helper_script__var_hostname' is defined and not empty
+  assert:
+    that:
+      - pve_helper_script__var_hostname is defined
+      - pve_helper_script__var_hostname | string | length > 0
+    fail_msg: "'pve_helper_script__var_hostname' must be defined and not empty."
+
+# var_tun only supports 'yes'/'no' values
+# ---------------------------------------------------------------------------------
+- name: Validate that 'pve_helper_script__var_tun' is either 'yes' or 'no' when defined
+  assert:
+    that:
+      - pve_helper_script__var_tun is not defined
+        or (pve_helper_script__var_tun | string | lower) in ['yes', 'no']
+    fail_msg: "'pve_helper_script__var_tun' must be either 'yes' or 'no' when defined."
+    success_msg: "'pve_helper_script__var_tun' validation passed."
+
+- name: PVE Helper Script logging is enabled
+  debug:
+    msg: "See /var/log/community-scripts on PVE host for script logs."
+
+
+# ---------------------------------------------------------------------------------
+# Build Shell Command
+# ---------------------------------------------------------------------------------
+- name: Set fact for helper script vars
+  set_fact:
+    pve_helper_script__vars: |-
+      mode={{ pve_helper_script__install_mode }} \
+      var_ctid={{ pve_helper_script__var_ctid }} \
+      var_hostname={{ pve_helper_script__var_hostname }} \
+      var_unprivileged={{ pve_helper_script__var_unprivileged | default(1) }} \
+      var_cpu={{ pve_helper_script__var_cpu }} \
+      var_ram={{ pve_helper_script__var_ram }} \
+      var_disk={{ pve_helper_script__var_disk }} \
+      var_net={{ pve_helper_script__var_net | default("dhcp") }} \
+      var_ipv6_method={{ pve_helper_script__var_ipv6_method }} \
+      var_ssh={{ pve_helper_script__var_ssh | default("yes") }} \
+      var_ssh_authorized_key='{{ pve_helper_script__var_ssh_authorized_key | default('null') }}' \
+      var_tags={{ (pve_helper_script__var_tags + ",ansible_managed,ansible." + ansible_role_name) if pve_helper_script__var_tags else "ansible_managed,ansible." + ansible_role_name }} \
+      var_verbose={{ pve_helper_script__var_verbose | default('no') if pve_helper_script__var_verbose is defined and (pve_helper_script__var_verbose | string | length > 0) else 'no' }} \
+      {% if pve_helper_script__enable_script_logging is defined and pve_helper_script__enable_script_logging %}
+      DEV_MODE_LOGS={{ pve_helper_script__enable_script_logging }} \
+      dev_mode=logs \
+      {% endif %}
+      {% if pve_helper_script__var_template_storage is defined %}
+      var_template_storage={{ pve_helper_script__var_template_storage }} \
+      {% endif %}
+      {% if pve_helper_script__var_container_storage is defined %}
+      var_container_storage={{ pve_helper_script__var_container_storage }} \
+      {% endif %}
+      {% if pve_helper_script__var_apt_cacher is defined and pve_helper_script__var_apt_cacher | string | length > 0 %}
+      var_apt_cacher={{ pve_helper_script__var_apt_cacher }} \
+      {% endif %}
+      {% if pve_helper_script__var_apt_cacher is defined and pve_helper_script__var_apt_cacher | string | length > 0 and pve_helper_script__var_apt_cacher_ip is defined and pve_helper_script__var_apt_cacher_ip | string | length > 0 %}
+      var_apt_cacher_ip={{ pve_helper_script__var_apt_cacher_ip }} \
+      {% endif %}
+      {% if pve_helper_script__var_brg is defined and pve_helper_script__var_brg | string | length > 0 %}
+      var_brg={{ pve_helper_script__var_brg }} \
+      {% endif %}
+      {% if pve_helper_script__var_fuse is defined and pve_helper_script__var_fuse | string | length > 0 %}
+      var_fuse={{ pve_helper_script__var_fuse }} \
+      {% endif %}
+      {% if pve_helper_script__var_gpu is defined and pve_helper_script__var_gpu | string | length > 0 %}
+      var_gpu={{ pve_helper_script__var_gpu }} \
+      {% endif %}
+      {% if pve_helper_script__var_gateway is defined and pve_helper_script__var_gateway | string | length > 0 %}
+      var_gateway={{ pve_helper_script__var_gateway }} \
+      {% endif %}
+      {% if pve_helper_script__var_ipv6_static is defined and pve_helper_script__var_ipv6_static | string | length > 0 %}
+      var_ipv6_static={{ pve_helper_script__var_ipv6_static }} \
+      {% endif %}
+      {% if pve_helper_script__var_keyctl is defined and pve_helper_script__var_keyctl | string | length > 0 %}
+      var_keyctl={{ pve_helper_script__var_keyctl }} \
+      {% endif %}
+      {% if pve_helper_script__var_mac is defined and pve_helper_script__var_mac | string | length > 0 %}
+      var_mac={{ pve_helper_script__var_mac }} \
+      {% endif %}
+      {% if pve_helper_script__var_mknod is defined and pve_helper_script__var_mknod | string | length > 0 %}
+      var_mknod={{ pve_helper_script__var_mknod }} \
+      {% endif %}
+      {% if pve_helper_script__var_mount_fs is defined and pve_helper_script__var_mount_fs | string | length > 0 %}
+      var_mount_fs={{ pve_helper_script__var_mount_fs }} \
+      {% endif %}
+      {% if pve_helper_script__var_mtu is defined and pve_helper_script__var_mtu | string | length > 0 %}
+      var_mtu={{ pve_helper_script__var_mtu }} \
+      {% endif %}
+      {% if pve_helper_script__var_nesting is defined and pve_helper_script__var_nesting | string | length > 0 %}
+      var_nesting={{ pve_helper_script__var_nesting }} \
+      {% endif %}
+      {% if pve_helper_script__var_ns is defined and pve_helper_script__var_ns | string | length > 0 %}
+      var_ns='-nameserver={{ pve_helper_script__var_ns }}' \
+      {% endif %}
+      {% if pve_helper_script__var_os is defined and pve_helper_script__var_os | string | length > 0 %}
+      var_os={{ pve_helper_script__var_os }} \
+      {% endif %}
+      {% if pve_helper_script__var_protection is defined and pve_helper_script__var_protection | string | length > 0 %}
+      var_protection={{ pve_helper_script__var_protection }} \
+      {% endif %}
+      {% if pve_helper_script__var_pw is defined and pve_helper_script__var_pw | string | length > 0 %}
+      var_pw='{{ pve_helper_script__var_pw }}' \
+      {% endif %}
+      {% if pve_helper_script__var_searchdomain is defined and pve_helper_script__var_searchdomain | string | length > 0 %}
+      var_searchdomain={{ pve_helper_script__var_searchdomain }} \
+      {% endif %}
+      {% if pve_helper_script__var_ssh_import_glob is defined and pve_helper_script__var_ssh_import_glob | string | length > 0 %}
+      var_ssh_import_glob={{ pve_helper_script__var_ssh_import_glob }} \
+      {% endif %}
+      {% if pve_helper_script__var_storage is defined and pve_helper_script__var_storage | string | length > 0 %}
+      var_storage={{ pve_helper_script__var_storage }} \
+      {% endif %}
+      {% if pve_helper_script__var_timezone is defined and pve_helper_script__var_timezone | string | length > 0 %}
+      var_timezone={{ pve_helper_script__var_timezone }} \
+      {% endif %}
+      {% if pve_helper_script__var_tun is defined and pve_helper_script__var_tun | string | length > 0 %}
+      var_tun={{ pve_helper_script__var_tun | lower }} \
+      {% endif %}
+      {% if pve_helper_script__var_udhcpc_fix is defined and pve_helper_script__var_udhcpc_fix | string | length > 0 %}
+      var_udhcpc_fix={{ pve_helper_script__var_udhcpc_fix }} \
+      {% endif %}
+      {% if pve_helper_script__var_full_verbose is defined and pve_helper_script__var_full_verbose | string | length > 0 %}
+      var_full_verbose={{ pve_helper_script__var_full_verbose }} \
+      {% endif %}
+      {% if pve_helper_script__var_version is defined and pve_helper_script__var_version | string | length > 0 %}
+      var_version={{ pve_helper_script__var_version }} \
+      {% endif %}
+      {% if pve_helper_script__var_vlan is defined and pve_helper_script__var_vlan | string | length > 0 %}
+      var_vlan={{ pve_helper_script__var_vlan }} \
+      {% endif %}
+
+- name: Build full helper script install command
+  set_fact:
+    pve_helper_script__full_command: |-
+      echo "n" | \
+      {{ pve_helper_script__vars -}}
+      bash -c "$(curl -fsSL {{ pve_helper_script__script_url }})" \
+      2>&1 | tee "{{ pve_helper_scripts_helper_script_output_log_filename }}"
+
+
+# ---------------------------------------------------------------------------------
+# Execute Helper Script
+# ---------------------------------------------------------------------------------
+# NOTE: `echo "n"` is required to suppress the package upgrade prompt
+# NOTE: Trailing `\` not required after `pve_helper_script__vars` as it's already included.
+# IMPORTANT: There must be ZERO empty lines for pve_helper_script__vars to be correctly passed to the helper script.
+- name: Deploy Debian Container
+  shell: |
+    {{ pve_helper_script__full_command }}
+  args:
+    executable: /bin/bash
+  timeout: "{{ pve_helper_script__shell_timeout | default(600) }}"
+  environment:
+    # Required to avoid an 'unbound variable' error.  AFAIK a quirk of running helper scripts unattended.
+    SSH_KEYS_FILE: "{{ pve_helper_script__env_var_ssh_keys_file | default('') }}"
+  register: deployment_results
+  failed_when: |
+    'command not found' in (deployment_results.stdout | default('')) or
+    'curl: (22) The requested URL returned error: 404' in (deployment_results.stdout | default('')) or
+    'curl: (22) The requested URL returned error: 404' in (deployment_results.stderr | default(''))
+  when: not ansible_check_mode
+
+
+# ---------------------------------------------------------------------------------
+# Verify Creation & Build Deployment Summary
+# ---------------------------------------------------------------------------------
+- name: Display deployment result
+  debug:
+    var: deployment_results.stdout_lines
+  when: 
+    - not ansible_check_mode
+    - ansible_verbosity >= 2  
+
+- name: Debug - Display raw stdout for regex debugging
+  debug:
+    msg: "{{ deployment_results.stdout }}"
+  when: 
+    - not ansible_check_mode
+    - deployment_results is defined
+    - deployment_results.stdout is defined
+    - ansible_verbosity >= 3
+
+- name: Strip ANSI escape codes from stdout
+  set_fact:
+    deployment_stdout_clean: "{{ deployment_results.stdout | regex_replace('\\x1b\\[[0-9;]*m', '') | regex_replace('\\x1b\\[[0-9;]*[a-zA-Z]', '') }}"
+  when: 
+    - not ansible_check_mode
+    - deployment_results is defined
+    - deployment_results.stdout is defined
+
+- name: Extract deployment summary information
+  set_fact:
+    deployment_summary:
+      ct_id: "{{ (deployment_stdout_clean | regex_findall('Container ID[^:]*:\\s*(\\d+)') | first) | default((deployment_stdout_clean | regex_findall('CT ID[^:]*:\\s*(\\d+)') | first) | default('N/A')) }}"
+      hostname: "{{ (deployment_results.cmd | default('') | regex_findall('var_hostname=([^\\s\\\\]+)') | first) | default((deployment_stdout_clean | regex_findall('Hostname[^:]*:\\s*(\\S+)') | first) | default('N/A')) }}"
+      ip_address: "{{ (deployment_stdout_clean | regex_findall('Network Connected[^:]*:\\s*([0-9.]+)') | first) | default((deployment_stdout_clean | regex_findall('IP Address[^:]*:\\s*([0-9.]+)') | first) | default((deployment_stdout_clean | regex_findall('IP[^:]*:\\s*([0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3})') | first) | default('N/A'))) }}"
+      operating_system: "{{ (deployment_stdout_clean | regex_findall('Operating System[^:]*:\\s*(.+?)(?:\\n|$)') | first) | default((deployment_stdout_clean | regex_findall('OS[^:]*:\\s*(.+?)(?:\\n|$)') | first) | default('N/A')) | trim }}"
+      url: "{{ (deployment_stdout_clean | regex_findall('(?i)Access it using the following URL[^:]*:.*?(https?://[^\\s\"]+)') | first) | default('N/A') }}"
+  when: 
+    - not ansible_check_mode
+    - deployment_results is defined
+    - deployment_results.stdout is defined
+    - deployment_stdout_clean is defined
+
+- name: Fail with specific message for curl 404 error
+  fail:
+    msg: |
+      Helper script '{{ pve_helper_script__app_name }}' not found (HTTP 404).
+      The requested URL returned error: 404
+      Please verify that 'pve_helper_script__app_name' matches a valid script name from the Proxmox Helper Scripts repository.
+      Available scripts: https://github.com/community-scripts/ProxmoxVE/tree/main/ct
+  when:
+    - not ansible_check_mode
+    - deployment_results is defined
+    - "'curl: (22) The requested URL returned error: 404' in (deployment_results.stdout | default('')) or 'curl: (22) The requested URL returned error: 404' in (deployment_results.stderr | default(''))"
+
+- name: Fail with specific message for ID already in use error
+  fail:
+    msg: "ID '{{ deployment_summary.ct_id }}' is already in use."
+  when:
+    - not ansible_check_mode
+    - deployment_results is defined
+    - deployment_results.stdout is defined
+    - "'Cannot use ID that is already in use' in (deployment_results.stdout | default(''))"
+    - deployment_summary.ct_id is defined
+
+- name: Display deployment summary
+  debug:
+    msg: |
+      ========================================
+      Deployment Summary
+      ========================================
+      CT ID: {{ deployment_summary.ct_id }}
+      Hostname: {{ deployment_summary.hostname }}
+      IP Address: {{ deployment_summary.ip_address }}
+      Operating System: {{ deployment_summary.operating_system }}
+      URL: {{ deployment_summary.url }}
+      ========================================
+  when: 
+    - not ansible_check_mode
+    - deployment_summary is defined

@@ -6,6 +6,8 @@ Unattended deployment of [Proxmox Helper Scripts](https://community-scripts.gith
 > [!IMPORTANT]
 > Disclaimer: AI was used in the creation of this role.  It's been tested across multiple scripts, but you should do so as well before using this in production. 
 
+S/O to [Jeff Geerling](https://www.jeffgeerling.com/) and [Debops](https://github.com/debops/debops) who I used as a best practices benchmark for var naming, README format, and more.
+
 Requirements
 ------------
 

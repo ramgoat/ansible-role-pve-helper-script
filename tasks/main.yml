@@ -66,6 +66,7 @@
 # ---------------------------------------------------------------------------------
 # Build Shell Command
 # ---------------------------------------------------------------------------------
+# TODO: Sort out dev mode (`mode` and `DEV_MODE_LOGS`)
 - name: Set fact for helper script vars
   set_fact:
     pve_helper_script__vars: |-

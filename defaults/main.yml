@@ -21,3 +21,6 @@ pve_helper_script__var_verbose: "no" # ! - May not be needed to suppress interac
 pve_helper_script__var_ipv6_method: "none"
 
 pve_helper_scripts_helper_script_output_log_filename: /tmp/ansible_role_pve-helper-script/ctid-{{ pve_helper_script__var_ctid }}_$(date +%Y-%m-%d_%H-%M-%S).log
+
+# Additional variables to pass to helper script (ad-hoc variables not predefined by the role)
+pve_helper_script__additional_vars: {}

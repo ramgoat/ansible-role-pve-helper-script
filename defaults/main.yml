@@ -9,6 +9,11 @@ pve_helper_script__app_name: ""
 
 pve_helper_script__var_tags: ""
 
+# Tag management variables
+# TODO: N2H
+# pve_helper_script__add_role_name_tag: true
+# pve_helper_script__ansible_managed_tag: "ansible_managed"
+
 pve_helper_script__install_mode: "default"
 
 # Vars required for unattended deployment

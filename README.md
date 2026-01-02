@@ -1,31 +1,25 @@
-Ansible Role: PVE Helper Script
-=================
+# Ansible Role: PVE Helper Script
 
-Unattended deployment of [Proxmox Helper Scripts](https://community-scripts.github.io/ProxmoxVE/scripts) from the [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE) repository. 
+Unattended deployment of [Proxmox Helper Scripts](https://community-scripts.github.io/ProxmoxVE/scripts) from the [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE) repository.  Upstream documentation can be found here: [Unattended Deployments Guide](https://github.com/community-scripts/ProxmoxVE/blob/main/docs/guides/UNATTENDED_DEPLOYMENTS.md)
 
 > [!IMPORTANT]
 > Disclaimer: AI was used in the creation of this role.  It's been tested across multiple scripts, but you should do so as well before using this in production. 
 
 S/O to [Jeff Geerling](https://www.jeffgeerling.com/) and [Debops](https://github.com/debops/debops) who I used as a best practices benchmark for var naming, README format, and more.
 
-Requirements
-------------
+## Requirements
 
 None (tested with Ansible `2.17.12`, Python `3.10.12`, Jinja `3.0.3`)
 
-
-Templates
----------
+## Templates
 
 None
 
-Files
------
+## Files
 
 None
 
-Role Variables
---------------
+## Role Variables
 
 ### Required Variables
 
@@ -64,34 +58,42 @@ The following variables map directly to helper script parameters and are only in
 
 | Variable | Required | Default Value | Description |
 | --- | --- | --- | --- |
-| `pve_helper_script__var_template_storage` | No | See defaults | Storage location for container templates. |
-| `pve_helper_script__var_container_storage` | No | See defaults | Storage location for container volumes. |
-| `pve_helper_script__var_apt_cacher` | No | See defaults | APT cache proxy URL. |
-| `pve_helper_script__var_apt_cacher_ip` | No | See defaults | APT cache proxy IP address. |
-| `pve_helper_script__var_brg` | No | See defaults | Bridge interface name. |
-| `pve_helper_script__var_fuse` | No | See defaults | Enable FUSE support. |
-| `pve_helper_script__var_gpu` | No | See defaults | GPU passthrough configuration. |
-| `pve_helper_script__var_gateway` | No | See defaults | Network gateway IP address. |
-| `pve_helper_script__var_ipv6_static` | No | See defaults | Static IPv6 address. |
-| `pve_helper_script__var_keyctl` | No | See defaults | Enable keyctl support. |
-| `pve_helper_script__var_mac` | No | See defaults | MAC address for the container. |
-| `pve_helper_script__var_mknod` | No | See defaults | Enable mknod support. |
-| `pve_helper_script__var_mount_fs` | No | See defaults | Filesystem mount options. |
-| `pve_helper_script__var_mtu` | No | See defaults | Network MTU size. |
-| `pve_helper_script__var_nesting` | No | See defaults | Enable container nesting. |
-| `pve_helper_script__var_ns` | No | See defaults | Namespace configuration. |
-| `pve_helper_script__var_os` | No | See defaults | Operating system variant/version. |
-| `pve_helper_script__var_protection` | No | See defaults | Container protection settings. |
-| `pve_helper_script__var_pw` | No | See defaults | Root password for the container. |
-| `pve_helper_script__var_searchdomain` | No | See defaults | DNS search domain. |
-| `pve_helper_script__var_ssh_import_glob` | No | See defaults | SSH key import glob pattern. |
-| `pve_helper_script__var_storage` | No | See defaults | Storage pool name. |
-| `pve_helper_script__var_timezone` | No | See defaults | Timezone for the container. |
-| `pve_helper_script__var_tun` | No | See defaults | Enable TUN/TAP device. Must be `"yes"` or `"no"` when defined. |
-| `pve_helper_script__var_udhcpc_fix` | No | See defaults | Apply udhcpc fix. |
-| `pve_helper_script__var_full_verbose` | No | See defaults | Enable full verbose output. |
-| `pve_helper_script__var_version` | No | See defaults | OS version to install. |
-| `pve_helper_script__var_vlan` | No | See defaults | VLAN ID for network configuration. |
+| `pve_helper_script__var_template_storage` | No | Omit | Storage location for container templates. |
+| `pve_helper_script__var_container_storage` | No | Omit | Storage location for container volumes. |
+| `pve_helper_script__var_apt_cacher` | No | Omit | APT cache proxy URL. |
+| `pve_helper_script__var_apt_cacher_ip` | No | Omit | APT cache proxy IP address. |
+| `pve_helper_script__var_brg` | No | Omit | Bridge interface name. |
+| `pve_helper_script__var_fuse` | No | Omit | Enable FUSE support. |
+| `pve_helper_script__var_gpu` | No | Omit | GPU passthrough configuration. |
+| `pve_helper_script__var_gateway` | No | Omit | Network gateway IP address. |
+| `pve_helper_script__var_ipv6_static` | No | Omit | Static IPv6 address. |
+| `pve_helper_script__var_keyctl` | No | Omit | Enable keyctl support. |
+| `pve_helper_script__var_mac` | No | Omit | MAC address for the container. |
+| `pve_helper_script__var_mknod` | No | Omit | Enable mknod support. |
+| `pve_helper_script__var_mount_fs` | No | Omit | Filesystem mount options. |
+| `pve_helper_script__var_mtu` | No | Omit | Network MTU size. |
+| `pve_helper_script__var_nesting` | No | Omit | Enable container nesting. |
+| `pve_helper_script__var_ns` | No | Omit | Namespace configuration. Must be provided as `-nameserver=1.1.1.1` |
+| `pve_helper_script__var_os` | No | Omit | Operating system variant/version. |
+| `pve_helper_script__var_protection` | No | Omit | Container protection settings. |
+| `pve_helper_script__var_pw` | No | Omit | Root password for the container. |
+| `pve_helper_script__var_searchdomain` | No | Omit | DNS search domain. |
+| `pve_helper_script__var_ssh_import_glob` | No | Omit | SSH key import glob pattern. |
+| `pve_helper_script__var_storage` | No | Omit | Storage pool name. |
+| `pve_helper_script__var_timezone` | No | Omit | Timezone for the container. |
+| `pve_helper_script__var_tun` | No | Omit | Enable TUN/TAP device. Must be `"yes"` or `"no"` when defined. |
+| `pve_helper_script__var_udhcpc_fix` | No | Omit | Apply udhcpc fix. |
+| `pve_helper_script__var_full_verbose` | No | Omit | Enable full verbose output. |
+| `pve_helper_script__var_version` | No | Omit | OS version to install. |
+| `pve_helper_script__var_vlan` | No | Omit | VLAN ID for network configuration. |
+
+### Ad-Hoc Variables
+
+Pass additional variables to the helper script that are not predefined by the role. This is useful for passing new or experimental helper script parameters without modifying the role code.
+
+| Variable | Required | Default Value | Description |
+| --- | --- | --- | --- |
+| `pve_helper_script__additional_vars` | No | `{}` | Dictionary of additional variables to pass to the helper script. Variables are automatically formatted and included in the command string. Empty values are automatically skipped. Example: `{ var_custom_option: "value1", var_another_option: "value2" }` |
 
 ### Logging and Debugging Variables
 
@@ -162,6 +164,23 @@ Example Playbook
     pve_helper_script__var_ssh_authorized_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI..."
 ```
 
+### Using Ad-Hoc Variables
+
+```yaml
+- name: Deploy Container with Ad-Hoc Variables
+  hosts: pve_host
+  roles:
+    - pve-helper-script
+  vars:
+    pve_helper_script__app_name: "debian"
+    pve_helper_script__var_ctid: 103
+    pve_helper_script__var_hostname: "custom-container"
+    pve_helper_script__additional_vars:
+      var_custom_option: "custom_value"
+      var_experimental_feature: "enabled"
+      var_another_param: "value"
+```
+
 ## For Developers and Maintainers
 
 ### Role Structure
@@ -169,9 +188,9 @@ Example Playbook
 The role follows a modular task structure:
 
 1. **Input Validation** (`tasks/main.yml` lines 10-59): Validates required variables (`pve_helper_script__app_name`, `pve_helper_script__var_ctid`, `pve_helper_script__var_hostname`), validates script URL accessibility (HTTP 200), and validates optional variable formats (e.g., `var_tun` must be `yes` or `no`)
-2. **Build Shell Command** (`tasks/main.yml` lines 69-180): Constructs the helper script command with all variables, including required parameters, optional parameters (only if defined and non-empty), and automatic tag management
-3. **Execute Helper Script** (`tasks/main.yml` lines 189-203): Executes the helper script with timeout and environment variables, captures output to log file, and handles error detection
-4. **Verify Creation & Build Deployment Summary** (`tasks/main.yml` lines 209-283): Extracts deployment information using regex patterns (with ANSI escape code stripping), displays summary, and handles specific error conditions (404 errors, ID already in use)
+2. **Build Shell Command** (`tasks/main.yml` lines 69-180): Constructs the helper script command with all variables, including required parameters, optional parameters (only if defined and non-empty), ad-hoc variables from `pve_helper_script__additional_vars`, and automatic tag management
+3. **Execute Helper Script** (`tasks/main.yml` lines 196-210): Executes the helper script with timeout and environment variables, captures output to log file, and handles error detection
+4. **Verify Creation & Build Deployment Summary** (`tasks/main.yml` lines 216-290): Extracts deployment information using regex patterns (with ANSI escape code stripping), displays summary, and handles specific error conditions (404 errors, ID already in use)
 
 ### How It Works
 
@@ -182,6 +201,7 @@ The role follows a modular task structure:
 3. A shell command is constructed using Jinja2 templating that includes:
    - All required helper script parameters
    - Optional parameters (only if defined and non-empty)
+   - Ad-hoc variables from `pve_helper_script__additional_vars` dictionary (only if defined and non-empty)
    - Automatic prepending of `ansible_managed` and `ansible.pve-helper-script` tags to any user-specified tags
    - Suppression of package upgrade prompt via `echo "n"`
 
@@ -214,25 +234,10 @@ The role follows a modular task structure:
 - Verbose output can be enabled with `pve_helper_script__var_verbose: "yes"`
 - Developer mode logging can be enabled with `pve_helper_script__enable_script_logging: "true"` (sets `DEV_MODE_LOGS` and `dev_mode=logs` environment variables)
 
-### Extending the Role
-
-To add support for additional helper script parameters:
-
-1. Add the variable to `defaults/main.yml` if it should have a default value
-2. Add conditional logic in the `pve_helper_script__vars` fact (around line 69-173 in `tasks/main.yml`) following the pattern:
-   ```yaml
-   {% if pve_helper_script__var_new_param is defined and pve_helper_script__var_new_param | string | length > 0 %}
-   var_new_param={{ pve_helper_script__var_new_param }} \
-   {% endif %}
-   ```
-   Note: Some parameters may require special handling (e.g., `var_ns` uses a different format: `-nameserver=value`)
-3. Document the variable in the README Role Variables section
-
 ### Known Limitations
 
-- The role requires network access to GitHub to download helper scripts
-- Container creation is not idempotent - running the role multiple times with the same CTID will fail if the container already exists
-- The role does not support updating existing containers
+- Container creation is not idempotent - running the role multiple times with the same CTID will fail if the container already exists.  The [community.proxmox.proxmox_vm_info](https://docs.ansible.com/projects/ansible/latest/collections/community/proxmox/proxmox_vm_info_module.html) module can be used to check for CT ID conflicts prior to role execution.
+- The role does not support updating existing containers (application version, resources, etc.)
 - Some helper script parameters may not be supported - check the [Proxmox Helper Scripts documentation](https://community-scripts.github.io/ProxmoxVE/scripts) for available options
 
 ### Troubleshooting

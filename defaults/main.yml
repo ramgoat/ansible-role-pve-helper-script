@@ -9,6 +9,11 @@ pve_helper_script__app_name: ""
 
 pve_helper_script__var_tags: ""
 
+# Tag management variables
+# TODO: N2H
+# pve_helper_script__add_role_name_tag: true
+# pve_helper_script__ansible_managed_tag: "ansible_managed"
+
 pve_helper_script__install_mode: "default"
 
 # Vars required for unattended deployment
@@ -21,3 +26,6 @@ pve_helper_script__var_verbose: "no" # ! - May not be needed to suppress interac
 pve_helper_script__var_ipv6_method: "none"
 
 pve_helper_scripts_helper_script_output_log_filename: /tmp/ansible_role_pve-helper-script/ctid-{{ pve_helper_script__var_ctid }}_$(date +%Y-%m-%d_%H-%M-%S).log
+
+# Additional variables to pass to helper script (ad-hoc variables not predefined by the role)
+pve_helper_script__additional_vars: {}
